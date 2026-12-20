@@ -1,0 +1,14 @@
+#!/usr/bin/env python3
+"""Build a development-only, browser-operated multi-theme model review page."""
+from pathlib import Path
+import argparse
+p=argparse.ArgumentParser();p.add_argument('html');p.add_argument('out');a=p.parse_args()
+ui='''<style>#review{position:fixed;inset:0;z-index:999;background:#081320;color:#e5edf3;overflow:auto;padding:24px;font:16px system-ui}#review button{background:#dbc18b;color:#081320;padding:12px 24px;border-radius:6px}#reviewGrid{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}#reviewGrid img{width:100%}#reviewGrid h3{font-size:15px}@media(max-width:700px){#reviewGrid{grid-template-columns:repeat(2,1fr)}}</style>
+<section id="review"><h1>三題材角色建模驗收 · v1.2</h1><p>比較仙俠、太空救援、甜點守衛的正面與背面。此頁只驗證造型元件，不代表完整跨題材遊戲。</p><button id="showModels">展示三題材模型</button> <button id="saveModels" hidden>下載驗收渲染</button><div id="reviewGrid"></div><p id="reviewStatus" role="status"></p></section>
+<script>
+const profiles=[{id:'sword',title:'玉甲劍士',kind:'sword'},{id:'space',title:'太空救援',kind:'space',armor:'#dbe8ef',dark:'#17384b',trim:'#e98837',cloth:'#436aa4',light:'#66edff'},{id:'candy',title:'甜點守衛',kind:'candy',armor:'#f4c4ca',dark:'#704451',trim:'#ddb479',cloth:'#b6e0cc',light:'#ffe5ad'}];
+let modelRenders=[];
+document.querySelector('#showModels').onclick=async function(){this.disabled=true;const status=document.querySelector('#reviewStatus');try{const A=window.__game;if(!A)throw Error('請等待載入');A.stopLoop();document.querySelector('#reviewGrid').innerHTML='';modelRenders=[];for(const profile of profiles){for(const back of [false,true]){status.textContent='渲染 '+profile.title;await new Promise(r=>requestAnimationFrame(r));const options={w:600,h:760,heroModel:window.GateCharacterKit.createHero({...profile,pose:false}),halo:0,stream:null,mount:false,companions:[],yaw:back?Math.PI+.3:.3,dist:7.6,camY:1.4,lookY:1.25,keyI:2.6,rimI:2.4,exposure:1.05};const render=A.keyArt(options);modelRenders.push({profile,back,render});const card=document.createElement('article');const title=document.createElement('h3');title.textContent=profile.title+(back?' · 背面':' · 正面');const image=document.createElement('img');image.src=render.black;image.alt=title.textContent;card.append(title,image);document.querySelector('#reviewGrid').append(card);}}status.textContent='六個視角已渲染';document.querySelector('#saveModels').hidden=false;}catch(e){status.textContent=e.message;}finally{this.disabled=false;}};
+document.querySelector('#saveModels').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(modelRenders)],{type:'application/json'}));a.download='cloudsword-model-review.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)};
+</script>'''
+Path(a.out).write_text(Path(a.html).read_text().replace('</body>',ui+'</body>'))

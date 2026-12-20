@@ -287,6 +287,26 @@ body.ka .hero h1 img.logo{filter:drop-shadow(0 8px 16px #0008)}
 button:focus-visible,input:focus-visible{outline:2px solid var(--accent2);outline-offset:4px}
 @media(prefers-reduced-motion:reduce){#kaHero,#kaVil,#bStart{animation:none}}
 
+
+/* v1.2: cinematic art is allowed to breathe; details remain accessible on weapon selection. */
+body.ka .hero{max-width:440px}
+body.ka .homeMain{gap:18px}
+body.ka .lbPanel{width:min(270px,25vw);padding:16px;border-radius:3px 14px 3px 14px}
+body.ka .lbRow{padding:8px 6px;border-bottom:1px solid #d6b87815}
+body.ka .wpick{margin-top:18px;gap:6px}
+body.ka .wp{padding:9px 7px;min-width:100px;border-radius:4px 12px 4px 12px;grid-template-columns:36px minmax(0,1fr);column-gap:6px}
+body.ka .wp .wi{width:36px;height:36px;border-radius:5px}
+body.ka .wp .wt span{display:none}
+body.ka .wp b{font-size:13px}
+body.ka .wp em{background:transparent;color:var(--wc);padding:0;font-size:10px}
+body.ka .mode{font-size:11px;letter-spacing:.15em;border:1px solid #ddc08055;color:#e9d8b3}
+body.ka .card{border-radius:4px 12px 4px 12px;border-color:#ccb77e4d;padding:14px}
+body.ka #kaHero{filter:drop-shadow(0 18px 20px #07172770)}
+body.ka .profile{border-color:#c9ad6844;background:rgba(5,18,30,.8)}
+#weaponNote{background:rgba(5,18,30,.78);border:1px solid #c4b07833;border-radius:6px;text-shadow:0 1px 2px #000;font-size:12px;color:#c2d6dd;line-height:1.5;min-height:2.5em;max-width:420px;padding:6px 10px;margin:-4px 0 10px}
+@media(max-width:820px){body.ka .hero{max-width:none}body.ka .wpick{flex-wrap:nowrap}body.ka .wp{min-width:0;grid-template-columns:30px minmax(0,1fr);padding:7px 5px}body.ka .wp .wi{width:30px;height:30px}body.ka .wp em{white-space:normal;font-size:9px}body.ka .wp b{font-size:11px}#weaponNote{font-size:11px;min-height:2.5em;text-align:center;margin:0 auto 8px;max-width:86vw}}
+@media(prefers-reduced-motion:reduce){body.ka #kaHero{animation:none}}
+
 </style>
 </head>
 <body>
@@ -313,7 +333,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent2);outlin
     <div class="en" id="hEn"></div>
     <h1 id="hTitle"></h1>
     <div class="byline panel" id="hBy"></div><br>
-    <div class="wpick" id="wPick"></div>
+    <div class="wpick" id="wPick"></div><p id="weaponNote" aria-live="polite"></p>
     <div class="mode" id="hMode"></div>
     <button id="bStart"></button>
     <div class="cards">
@@ -541,6 +561,11 @@ addRim(MAT.body); addRim(MAT.plane);
 function partGeo(pt){ const d=pt.d||[1,1,1], seg=pt.seg; let g;
  switch(pt.s){
   case 'box': { const w=d[0],h=d[1]??d[0],z=d[2]??d[0], r=Math.min(pt.rd??Math.min(w,h,z)*ST.bevel, Math.min(w,h,z)*.49); g=(r>.004&&!pt.sharp)?new RoundedBoxGeometry(w,h,z,2,r):new THREE.BoxGeometry(w,h,z); break; }
+  case 'cloth': { const nx=16,ny=24,pos=[],uv=[],idx=[],w=d[0],h=d[1],flare=pt.flare??1.2,curve=pt.curve??.25,fold=pt.fold??.045;
+    for(let j=0;j<=ny;j++){ const v=j/ny; for(let i=0;i<=nx;i++){ const u=i/nx, x=(u-.5)*w*(1+(flare-1)*v), hem=Math.cos(u*Math.PI*4)*.035*v*v;
+      pos.push(x,-v*h+hem,curve*v*v+Math.sin(u*Math.PI*6+v*2)*fold*Math.sin(v*Math.PI*.8));uv.push(u,v); } }
+    for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const a=i+j*(nx+1),b=a+1,c=a+nx+1;idx.push(a,c,b,b,c,c+1);}
+    g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();break; }
   case 'sphere': g=new THREE.SphereGeometry(1,seg||26,Math.max(8,Math.round((seg||26)*.7))); g.scale(d[0],d[1]??d[0],d[2]??d[0]); break;
   case 'dome': g=new THREE.SphereGeometry(1,seg||26,12,0,Math.PI*2,0,Math.PI*(pt.arc??.5)); g.scale(d[0],d[1]??d[0],d[2]??d[0]); break;
   case 'cyl': g=new THREE.CylinderGeometry(d[0],d[1]??d[0],d[2]??1,seg||22); break;
@@ -679,7 +704,7 @@ function buildProto(parts){ const body=[],glow=[],outl=[],plane=[],add=[],kids=[
   if(pt.s==='sculpt'){ let g0=sculptCache.get(pt); if(g0===undefined){ g0=sculptGeo(pt); sculptCache.set(pt,g0); } if(!g0) continue; const g=g0.clone(); g.applyMatrix4(partMatrix(pt)); if(ST.outline>0&&pt.o!==false) outl.push({geo:inflate(g,(pt.ow??.025)*ST.outline),color:new THREE.Color(P.outline)}); body.push({geo:g}); continue; }
   const g=partGeo(pt), m=partMatrix(pt), col=new THREE.Color(pt.c||'#cccccc'), rmv=rmOf(pt);
   if(pt.m==='add'){ g.applyMatrix4(m); add.push({geo:g,color:col}); continue; }
-  if(pt.s==='plane'||pt.s==='ring'){ g.applyMatrix4(m); (pt.e?glow:plane).push({geo:g,color:col,rm:rmv}); continue; }
+  if(pt.s==='plane'||pt.s==='ring'||pt.s==='cloth'){ g.applyMatrix4(m); (pt.e?glow:plane).push({geo:g,color:col,rm:rmv}); continue; }
   const isGlow=!!pt.e||pt.m==='glow';
   if(pt.o!==false&&!isGlow&&ST.outline>0){ let ow=pt.ow; if(ow==null){ g.computeBoundingBox(); const bs=new THREE.Vector3(); g.boundingBox.getSize(bs); ow=clamp(Math.min(bs.x,bs.y,bs.z)*.09,.012,.036)*ST.outline; } const og=outlineGeo(g,ow); og.applyMatrix4(m); outl.push({geo:og,color:col}); }
   g.applyMatrix4(m); (isGlow?glow:body).push({geo:g,color:col,rm:rmv});
@@ -1386,8 +1411,8 @@ function initHome(){ const m=T.meta; $('#hEn').textContent=m.titleEn||''; const 
  const av=m.avatar||(T.player.name||'?').slice(0,1); $('#pAvatar').textContent=av; $('#hAvatar').textContent=av;
  $('#pName').placeholder=STR.namePh; $('#pName').value=store.get('name',''); $('#pName').onchange=e=>store.set('name',e.target.value.trim().slice(0,14));
  { const [got,tot]=collectProgress(); $('#cCodexSub').textContent=`${STR.collected} ${got}/${tot}`; } updateWallet(); $('#lbMore').textContent=STR.fullBoard+' »'; renderTop(); sndIcons(); renderWeaponPick(); menuF=null; requestAnimationFrame(()=>computeMenuFrame()); }
-function renderWeaponPick(){ const el=$('#wPick'); el.innerHTML=''; if(WEAPONS.length<2){ el.classList.add('hide'); return; } const cur=store.get('weapon',WEAPONS[0].id);
- for(const w of WEAPONS){ const b=document.createElement('button'); b.className='wp'+(w.id===cur?' on':''); b.style.setProperty('--wc',w.color); const wim=document.createElement('img'); wim.className='wi'; wim.src=weaponImg(w,96); wim.alt=''; const wt=document.createElement('div'); wt.className='wt'; const t=document.createElement('b'); t.textContent=w.name; const em=document.createElement('em'); em.textContent=[w.sect,w.tag||aimLabel(w)].filter(Boolean).join(' · '); t.appendChild(em); const d=document.createElement('span'); d.textContent=w.desc||''; wt.append(t,d); b.append(wim,wt); b.onclick=()=>{ store.set('weapon',w.id); snd.play('ui'); renderWeaponPick(); }; el.appendChild(b); } }
+function renderWeaponPick(){ const el=$('#wPick'); el.innerHTML=''; if(WEAPONS.length<2){ el.classList.add('hide'); return; } const cur=store.get('weapon',WEAPONS[0].id); const selected=WEAPONS.find(w=>w.id===cur)||WEAPONS[0]; $('#weaponNote').textContent=selected.desc||'';
+ for(const w of WEAPONS){ const b=document.createElement('button'); b.className='wp'+(w.id===cur?' on':''); b.setAttribute('aria-pressed',String(w.id===cur)); b.style.setProperty('--wc',w.color); const wim=document.createElement('img'); wim.className='wi'; wim.src=weaponImg(w,96); wim.alt=''; const wt=document.createElement('div'); wt.className='wt'; const t=document.createElement('b'); t.textContent=w.name; const em=document.createElement('em'); em.textContent=[w.sect,w.tag||aimLabel(w)].filter(Boolean).join(' · '); t.appendChild(em); const d=document.createElement('span'); d.textContent=w.desc||''; wt.append(t,d); b.append(wim,wt); b.onclick=()=>{ store.set('weapon',w.id); snd.play('ui'); renderWeaponPick(); }; el.appendChild(b); } }
 function updateWallet(){ $('#pCur').innerHTML=''; $('#pCur').append(`★ ${fmt(wallet)}`); const cu=document.createElement('em'); cu.textContent=' '+(STR.currency||T.meta.currency||'金幣'); $('#pCur').append(cu); $('#cShopSub').textContent=`★ ${fmt(wallet)}`; }
 function sndIcons(){ const on=settings.sfx||settings.bgm; for(const q of ['#tSnd','#bSnd']){ const el=$(q); if(el) el.dataset.g=on?'volume-2':'volume-x'; } applyGlyphs(); }
 function toggleSnd(){ const on=!(settings.sfx||settings.bgm); settings.sfx=settings.bgm=on; saveSettings(); sndIcons(); if(on){ snd.ensure(); snd.startBgm(); } }

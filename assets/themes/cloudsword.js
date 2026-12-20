@@ -40,7 +40,7 @@ const HALO = { s: 'group', p: [0, 1.42, .55], a: { spin: [0, 0, 22] }, c: [
   { s: 'torus', d: [.58, .01], c: '#ffd98a', e: 1, seg: 64 },
   ...Array.from({ length: 8 }, (_, i) => { const a = i / 8 * Math.PI * 2; return { s: 'octa', d: [.025, .07, .02], p: [Math.cos(a) * .58, Math.sin(a) * .58, 0], r: [0, 0, a * 57.3 - 90], c: '#ffe7a8', e: 1 }; })
 ] };
-const HERO = [
+const HERO_LEGACY = [
   { s: 'group', p: [.13, .62, 0], mx: 1, a: { swing: [26, 0, 0], f: 2 }, c: [HERO_LEG] },
   { s: 'sculpt', res: 88, k: .07, c: C.robe, m: 'cloth', parts: [
     { s: 'box', d: [.46, .44, .3], p: [0, 1.07, 0], rd: .11 },
@@ -109,7 +109,7 @@ const HERO = [
 ];
 
 // Art direction v1.1: readable jade / ink / antique-gold silhouette.
-HERO.push(
+HERO_LEGACY.push(
   ...[-1,1].map(side => ({s:'group',p:[side*.29,1.22,.01],r:[0,0,side*-13],c:[
     {s:'extrude',pts:[[-.14,.04],[-.08,.15],[.12,.1],[.18,-.05],[.04,-.13],[-.12,-.07]],depth:.2,bevel:.035,c:C.navy,m:'metal',rough:.48},
     {s:'tube',pts:[[-.13,.04,.13],[-.07,.13,.13],[.11,.08,.13],[.16,-.04,.13]],d:[.014],c:C.gold,m:'gold'}]})),
@@ -119,6 +119,7 @@ HERO.push(
     {s:'extrude',pts:[[0,0],[.08,-.11],[0,-.25],[-.08,-.11]],p:[0,-.2,.09],depth:.012,c:C.gold,m:'gold'}]}
 );
 
+const HERO = createGateHero({kind:'sword'});
 // ---------- 隊員：本命飛劍 ----------
 const FLYSWORD = [ { s: 'group', p: [0, 1.15, .45], a: { bob: .1, f: 1.3 }, c: [
   BLADE('#eaf3ff', 'silver', { r: [-90, 0, 0] }),
@@ -645,13 +646,10 @@ const DISCIPLE = (robe, trim, hair, eye, ribbon, extra = [], sc = .62, hi) => [ 
   ...D_HEAD(hair, eye, ribbon, hi),
   ...extra ] } ];
 // 劍童：白衣藍邊、背負短劍、紅緞帶
-const SWORD_BOY = DISCIPLE('#f3f5fb', C.blue, C.hair, '#3b6fd8', C.red, [ sword3([0, 1.12, .3], [0, 0, 26]) ]);
-// 藥童：青綠衣、腰掛紫金葫蘆、髮間一枝靈草
-const HERB_BOY = DISCIPLE('#9fdab0', '#2f7a52', '#3a2618', '#2f8a5a', '#f0c04a', [
-  { s: 'group', p: [.27, .78, -.05], sc: .38, c: GOURD.slice(1) },
-  { s: 'group', p: [-.2, 2.06, .05], r: [0, 0, 28], c: [ { s: 'cyl', d: [.012, .012, .3], p: [0, .15, 0], c: '#3c7a3a', m: 'leaf' },
-    ...[0, 1, 2].map(i => ({ s: 'ball', d: [.07, .025, .04], p: [(i % 2 ? .05 : -.05), .1 + i * .08, 0], r: [0, 0, i % 2 ? -40 : 40], c: '#5fd07a', m: 'leaf' })) ] }
-], .6, '#6a4a32');
+const SWORD_BOY = createGateHero({kind:'sword',armor:'#c3ddd8',dark:'#1a3d4c',trim:'#b8a16c',cloth:'#8c293d'});
+// 藥童沿用同一宗門的甲冑比例，保留腰間葫蘆辨識。
+const HERB_BOY = [...createGateHero({kind:'sword',armor:'#528d78',dark:'#243d39',trim:'#c6ad70',cloth:'#d6bf78'}),
+  {s:'group',p:[.34,.8,-.06],sc:.32,c:GOURD.slice(1)}];
 // 護法金剛：金甲力士，比劍主高大，頭戴金盔、背後佛光環、手持降魔杵
 const GUARDIAN = DISCIPLE('#d9a548', '#8a4f1a', '#2a1a12', '#8a5a2a', '#ff5a3a', [
   { s: 'sculpt', res: 48, k: .05, c: '#e6b84f', m: 'gold', parts: [
@@ -1038,11 +1036,7 @@ const P_ORB = [ STAND,
   { s: 'torus', d: [.17, .005], p: [0, .42, 0], r: [90, 0, 0], c: '#d8b0ff', e: .9 } ];
 
 // 封面用的動作姿勢：身體前傾、左手劍指前方（鏡頭看得到的那一側）、右手往後揚、兩腳前後跨在飛劍上、披帛往後飄
-const HERO_POSE = [ { s: 'group', r: [-12, 0, 0], c: [
-  { s: 'group', p: [.13, .62, 0], r: [-24, 0, 0], c: [HERO_LEG] },
-  { s: 'group', p: [-.13, .62, 0], r: [16, 0, 0], c: [HERO_LEG] },
-  ...HERO.slice(1).map(p => p.s === 'group' && p.p && p.p[1] === 1.22 ? (p.p[0] > 0 ? { ...p, r: [-38, 0, 28], a: null } : { ...p, r: [0, -28, -98], a: null }) : p),
-  { s: 'tube', pts: [[.36, .95, -.02], [.52, .92, .42], [.66, .84, .9]], d: [.024], taper: .5, c: C.silk, m: 'silk', mx: 1 } ] } ];
+const HERO_POSE = createGateHero({kind:'sword',pose:true});
 
 const ITEMS = [
   // 防具
@@ -1187,7 +1181,7 @@ window.THEME = {
     palette: { skyTop: '#071d32', skyMid: '#205466', skyHorizon: '#e0b87b', warm: '#ffb45a', far: '#5c4a7c', rock: '#3c3658', moss: '#3a6a5a', tree: '#24403a',
       cloudShade: '#294655', cloudLit: '#e1d4b7', rim: '#ffd08a', spark: '#fff0c8', lamp: '#ffc06a', roof: '#2a2440', bark: '#2a1a22', streak: '#d8f2ff', villainTint: '#2a1036', villainAura: '#160a24', backlit: .45, petals: 16, branch: .35, silhouette: .4 },
     streaks: 5, paint: .22, grade: { sat: 1.12, con: 1.08, vig: .28 } },
-  player: { scale: 1.22, name: '雲渡劍主', desc: '御萬劍之人。背負本命劍，身後劍輪護體。', model: HERO },
+  player: { scale: 1.05, name: '雲渡劍主', desc: '御萬劍之人。背負本命劍，身後劍輪護體。', model: HERO },
   unit: { name: '本命飛劍', desc: '隨劍主齊射的飛劍', counter: '柄', formation: 'ring', spacing: 1.05, scale: .8, tiers: ['凡鐵劍陣', '精鋼劍陣', '靈光劍陣', '天罡劍陣'], model: FLYSWORD },
   projectile: { flash: '#bff4ff', model: [ { s: 'octa', d: [.12, .035, .75], c: '#e6fbff', e: 1 }, { s: 'octa', d: [.06, .02, .4], p: [0, 0, .5], c: '#7fe9ff', e: 1 } ] },
 

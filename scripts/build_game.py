@@ -34,7 +34,8 @@ def main():
     if "</script" in theme.lower():
         sys.exit("theme must not contain a </script> tag")
 
-    html = engine.replace(MARK, theme.strip() + "\n", 1)
+    kit = (HERE.parent / "assets" / "character-kit.js").read_text(encoding="utf-8")
+    html = engine.replace(MARK, kit + "\n" + theme.strip() + "\n", 1)
     art = None if a.no_art else pathlib.Path(a.art) if a.art else pathlib.Path(a.theme).with_suffix(".art")
     if art and (art / "art.json").exists():
         url = lambda f: "data:image/webp;base64," + base64.b64encode((art / f).read_bytes()).decode()
