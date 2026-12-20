@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Package inspected, generated artwork without cropping or altering its content.
-manifest: hero, landscape, portrait (optional), focus:{head,feet,core}, provenance.
+manifest: hero, landscape, portrait and vista (optional), focus:{head,feet,core}, provenance.
 Paths are relative to the manifest. Existing approved logo is preserved.
 """
 import argparse,json
@@ -22,6 +22,10 @@ if h[0]/(hero.width*hero.height)<.05:p.error('hero has insufficient transparent 
 hero.save(out/'hero.webp',quality=92,method=6)
 for name,key in [('land','landscape'),('port','portrait' if m.get('portrait') else 'landscape')]:
  Image.open(f.parent/m[key]).convert('RGB').save(out/(name+'.webp'),quality=90,method=6)
+if m.get('vista'):
+ with Image.open(f.parent/m['vista']) as vista:
+  if vista.width<=vista.height:p.error('vista requires a landscape image')
+  vista.convert('RGB').save(out/'vista.webp',quality=90,method=6)
 meta={'hero':{**focus,'size':list(hero.size),'box':[0,0,1,1]},'provenance':m.get('provenance',{})}
 if (out/'logo.webp').exists():meta['logo']=list(Image.open(out/'logo.webp').size)
 (out/'art.json').write_text(json.dumps(meta,ensure_ascii=False,indent=2))

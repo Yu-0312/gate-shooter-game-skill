@@ -1,33 +1,28 @@
-# v1.2 驗收紀錄 · 2026-12-20
+# 萬劍雲渡 v1.3 戰鬥美術驗收
 
-## 已通過
+2026-12-20。對照基準為 v1.2，保留既有首頁背景、角色立繪與字標。網頁需網路載入 Three.js 0.170.0。
 
-- JavaScript 主題、角色元件、引擎語法檢查；Python 工具編譯；skill-creator quick_validate。
-- 以執行版本 Three.js 0.170.0 實際建立三題材共 215 個模型零件：座標與法線有限、包圍盒有效；披風有曲面深度、索引不越界。
-- 載入展示頁，實際渲染仙俠、太空救援、甜點守衛的正背面共 6 張，匯出渲染 JSON。這是造型元件測試，不代表兩款其他題材完整遊戲。
-- 主題 `balance`、`gates`、`upgrades`、`realm`、敵人/Boss/物品/武器/關卡規則，以及存檔 `meta.id` 與 v1.1 比對未變。
-- 原創背景、透明立繪分層包裝；實際 PNG alpha 約 59% 完全透明，WebP 保留 alpha。pack_art.py 已用實際素材執行。
-- Chrome 桌機、390×844、360×640 首頁目視驗收：主角、標題、主按鈕完整顯示；修正武器說明在明亮背景上對比不足。
-- 選赤霄劍，按鈕 pressed 與說明更新，開始遊戲使用所選武器；手機戰鬥 HUD 與角色未重疊。
-- 實玩到第一關妖王出場：569m、18 斬妖、5 柄飛劍、233 分。觀察到穿門成長、橫移、擊殺、受傷、拾取與暫停。結算顯示上述數值、靈玉 +5、修為 +28。
-- 返回首頁再重新載入，靈玉 5、修為 28、所選赤霄劍與新增收藏均保留。該次執行未出現 console error。
+## 實作與驗證
 
-## 驗證邊界
+- 玩家背面、正面、19 種敵人和 7 位首領共 28 張模型近照。重建劍士、妖狐、蒼狼和兩種狐后形態。其他陣營沿用既有骨架，補強服裝、臉部或武器，並調整首領的輪廓。
+- 使用內建 imagegen 生成戰鬥專用遠景，原始提示見 Skill 的 assets/themes/cloudsword.art/vista.json。遠景是共用的平面圖，隨各章變色與輕微橫移。橋、燈、旗、浮空塔、封印柱、星盤、天門、敵人和角色由 WebGL 渲染。
+- Chrome 以獨立測試頁擷取七章敵群與首領的桌面、390×844 直式渲染。另測每個首領一次蓄力與攻擊，從對戰距離開始，縮短初次等待，推進引擎至出招。共 63 個新版視角，另有 42 張舊版供比對。圖庫僅呈現 WebGL 畫布，隨機門值與景物位置、桌面視窗高度和鏡位調整會造成構圖差異。
+- 正常遊戲以 Chrome 手機視窗開始再切回桌面。左右移動、穿門、受傷、拾取回氣丹、暫停和結算正常。282 m、斬妖 4、三柄飛劍、49 分。回首頁後重載仍見該筆分數。後續微調遠景物件淡出、衣襬滾邊，保留骨龍肋骨解析度，再以獨立測試頁重新渲染。測試期間查無主控台 error。
+- JavaScript 語法、Python 編譯、Skill 格式及 Git 空白檢查通過。與 v1.2 比對設定，balance、gates、realm、upgrades、武器、關卡、敵人、首領的戰鬥參數及存檔 ID 保持一致。引擎仍按模型高度決定發射點和血條位置。
+- Three.js 建立三種主角共 227 個非鏡射展開前的零件。另檢查 34 個完整模型配方，每個取 4 個動畫時間點，檢查合併後頂點資料、邊界及錯誤截面拒絕。新版玩家 19,016 個三角形，赤尾妖狐 5,784、蒼狼 5,768、魔教護法 61,612。護法採樣調整前為 137,504，最後補回衣襬滾邊。這些數值只描述網格。
 
-- 未擊敗這次實玩中的妖王、未重跑全部關卡與長時間平衡模擬。
-- 尚無實體手機效能／發熱數據。桌機視窗模擬手機不能代替實機效能。
-- 其他兩題材已驗證造型變體；尚未另造兩款包含專用首頁、完整文字與敵人陣容的新遊戲。
-- 插畫中的刺繡與微小紋理未逐一變成模型貼圖。封面和模型共享輪廓、裝備與配色，精度不同。
-- 現有 Three.js 由 CDN 載入，單檔不等於離線。
+## 未驗證
 
-## 重跑
+未以實體手機測幀率、耗電與發熱。未逐關手動通關、遍歷每個招式、重跑完整平衡模擬和全尺寸自動排版檢查。太空與甜點使用既有角色元件測試，沒有建置完整新題材。即時模型保留首頁辨識特徵，插畫紋理與刺繡仍較細緻。
+
+## 從 Skill 根目錄重跑
 
 ```sh
 npm install --prefix /tmp/gsg-three three@0.170.0 --no-audit --no-fund
 node tests/geometry.mjs /tmp/gsg-three/node_modules/three
-python3 scripts/art_prompts.py references/cloudsword-art-brief.json out/prompts
+node tests/combat.mjs /tmp/gsg-three/node_modules/three themes/cloudsword.js
 python3 scripts/build_game.py assets/themes/cloudsword.js out/game.html
-python3 scripts/model_showroom.py out/game.html out/model-review.html
+python3 scripts/combat_review.py out/game.html out/review.html
 ```
 
-從 localhost 開啟 model-review.html，點展示與下載。開啟 game.html，按上方實玩路徑檢查。
+從本機伺服器開啟 review.html，依序點選模型、敵群、首領與出招，下載各組結果。圖庫輸入格式見 references/combat-art.md。開啟 game.html 另測操作與介面。

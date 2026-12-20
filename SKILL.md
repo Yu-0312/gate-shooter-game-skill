@@ -1,17 +1,19 @@
 ---
 name: gate-shooter-game
-description: 依使用者敘述製作或改善 Three.js 穿門射擊遊戲，包含可重用的玩法引擎、角色元件、分層首頁美術與驗收工具。用於像 Swordfront、Gatefront 的左右移動、自動射擊、穿門成長玩法，以及既有遊戲的建模或首頁精緻化。
+description: 依使用者敘述製作或改善 Three.js 穿門射擊遊戲，包含戰鬥角色建模、敵群與 Boss、關卡場景、分層首頁、跨題材美術與驗收工具。用於像 Swordfront、Gatefront 的左右移動、自動射擊、穿門成長玩法，以及既有遊戲的建模或首頁精緻化。
 ---
 
-# 穿門射擊遊戲製作 · v1.2
+# 穿門射擊遊戲製作 · v1.3
 
 將使用者敘述整理成主題資料，製作可遊玩的 HTML 與一致的角色、首頁美術。先完成首頁和第一關，再擴內容。依目標裝置實際驗收；PBR、SDF 或生成圖都不是品質通過證據。
 
 ## 選擇工作路線
 
+- **遊戲內角色、敵人、Boss、場景或換題材**先讀 [combat-art.md](references/combat-art.md)。從玩家背面與敵方正面決定造型，在實戰視角驗收一般敵群、首領、蓄力出招和不同章節。共用方法，另做符合題材的造型與地標。
+
 - **建模、首頁、轉換題材**：先讀 [premium-art.md](references/premium-art.md)。用同一份角色設計產生立繪、模型、背景；再讀 [visual-direction.md](references/visual-direction.md) 的尺寸與構圖檢查。
 - **新增主題／玩法**：讀 [theme-schema.md](references/theme-schema.md) 與 [design-notes.md](references/design-notes.md)。`assets/themes/cloudsword.js` 是具體範例，不要將其仙俠名詞、角色或配色帶進無關題材。
-- **模型語法**：讀 [modeling.md](references/modeling.md)。軟體積可以 sculpt；硬質裝甲適合曲面加板件。`assets/character-kit.js` 提供三個可修改的原創造型起點；不是所有題材共用一個頭盔。
+- **模型語法**：讀 [modeling.md](references/modeling.md)。軟體積可以 sculpt；硬質裝甲適合曲面加板件。`assets/character-kit.js` 提供三個可修改的原創造型起點、GateForms 曲面工具及 fitGateRoster 採樣設定；不是所有題材共用一個頭盔。
 - **特效／平衡**：讀 [vfx.md](references/vfx.md)、[balance.md](references/balance.md)。保留原有玩法的不變量，改鏡頭後仍需實玩檢查。
 - **完整既有流程與檢查工具說明**：讀 [engine-workflow-v1.md](references/engine-workflow-v1.md)。其中強制程序首頁、全角色只能雕塑等舊美術限制，由本版 premium-art.md 取代。
 
@@ -24,6 +26,8 @@ description: 依使用者敘述製作或改善 Three.js 穿門射擊遊戲，包
 5. 修改平衡後跑 `balance_sim.py`；修改特效後看 `vfx_gallery.py`。工具未執行時如實標示。實作和驗收分成兩次檢查，不把作者的完成摘要當證據。
 
 ## 可重用的美術工具
+
+- `scripts/combat_review.py built.html review.html` 建立獨立戰鬥驗收頁。搭配 `scripts/combat_gallery.py series.json out/gallery` 查看新舊渲染。以 `tests/combat.mjs` 檢查實際合併網格、動畫邊界與三角形數。
 
 - `scripts/art_prompts.py brief.json out/art`：同一份主題契約輸出角色、橫式、直式背景和建模提示；不呼叫 API。
 - `scripts/pack_art.py manifest.json theme.art`：檢查 alpha 與焦點座標，轉碼素材，保留核准字標。

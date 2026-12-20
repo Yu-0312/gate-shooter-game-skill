@@ -41,6 +41,8 @@ def main():
         url = lambda f: "data:image/webp;base64," + base64.b64encode((art / f).read_bytes()).decode()
         data = {"land": url("land.webp"), "port": url("port.webp"), "hero": url("hero.webp"), "logo": url("logo.webp") if (art / "logo.webp").exists() else "", "vil": url("vil.webp") if (art / "vil.webp").exists() else "",
                 "meta": json.loads((art / "art.json").read_text())}
+        if (art / "vista.webp").is_file():
+            data["vista"] = url("vista.webp")
         tag = "<script>window.__ART=" + json.dumps(data) + ";</script>\n"
         html = html.replace("<script type=\"importmap\">", tag + "<script type=\"importmap\">", 1)
         print(f"key art: {art} embedded")
