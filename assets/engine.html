@@ -277,6 +277,16 @@ input[type=range]{width:150px;accent-color:var(--accent)}
  .hud-tl{min-width:0}.hpbar{width:110px}
  .ups{grid-template-columns:1fr}
 }
+
+/* Visual hierarchy: restrained glass, antique gold and a quiet villain layer. */
+body.ka #home{background:linear-gradient(90deg,rgba(3,15,26,.84),rgba(3,15,26,.25) 39%,transparent 65%),linear-gradient(0deg,rgba(3,15,26,.5),transparent 35%)}
+body.ka .lbPanel{background:rgba(6,23,36,.88);border-top:2px solid #d6b878;box-shadow:0 16px 48px #0004}
+body.ka #bStart{border-radius:3px 18px 3px 18px;background:linear-gradient(135deg,#fff2cb,#e3be70 55%,#bc863c);box-shadow:0 4px 0 #6e4d26,0 12px 36px #0004;animation:none}
+body.ka .wp{background:rgba(6,23,36,.88)}
+body.ka .hero h1 img.logo{filter:drop-shadow(0 8px 16px #0008)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent2);outline-offset:4px}
+@media(prefers-reduced-motion:reduce){#kaHero,#kaVil,#bStart{animation:none}}
+
 </style>
 </head>
 <body>
@@ -312,7 +322,7 @@ input[type=range]{width:150px;accent-color:var(--accent)}
     </div>
     <div class="hintline" id="hHintLine"></div>
    </div>
-   <div class="lbPanel panel"><h3><span data-s="leaderboard"></span><em>TOP 10</em></h3><div id="lbTop"></div><button class="lbMore" id="lbMore"></button></div>
+   <div class="lbPanel panel"><h3><span data-s="leaderboard"></span><em>本機範例</em></h3><div id="lbTop"></div><button class="lbMore" id="lbMore"></button></div>
   </div>
  </div>
 
@@ -1975,7 +1985,7 @@ function updateCamera(dt){ const port=camera.aspect<.8, w=innerWidth, h=innerHei
   const hgt=PB.max.y-Math.min(0,PB.min.y), wid=Math.max(PB.max.x-PB.min.x,PB.max.z-PB.min.z)*1.1, tH=Math.min(fh*.84,fw*.92*hgt/wid), tanH=Math.tan(camera.fov*DEG/2);
   const R=hgt*h/(2*tH*tanH)*1.06+(PB.max.z-PB.min.z)*.5, a=Math.sin(menuT*.25)*.35; ly=(PB.max.y+Math.min(0,PB.min.y))/2;
   camera.position.set(Math.sin(a)*R,ly+R*.08,Math.cos(a)*R); camera.lookAt(0,ly,0); camera.setViewOffset(w,h,-(cx-w/2),-(cy-h/2),w,h); }
- else { px=G.px*.55; py=port?12.5:8.6; pz=port?14:11.5; lx=G.px*.62; ly=.5; lz=port?-20:-16;
+ else { const view=(ST.camera||{})[port?'portrait':'landscape']||(port?[12.5,14,-20]:[8.6,11.5,-16]); px=G.px*.55; py=view[0]; pz=view[1]; lx=G.px*.62; ly=.5; lz=view[2];
   if(G.boss&&G.boss.phase!=='enter'){ py+=1.2; pz+=1; lz-=4; }
   camera.position.x+=(px-camera.position.x)*Math.min(1,dt*6); camera.position.y+=(py-camera.position.y)*Math.min(1,dt*3); camera.position.z+=(pz-camera.position.z)*Math.min(1,dt*3);
   placeSun(G.px*.5,-12);

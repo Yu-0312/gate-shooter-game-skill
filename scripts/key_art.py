@@ -324,10 +324,18 @@ def paint_branch(img, W, H, pal, seed, portrait):
     m = np.clip(m, 0, 1); over(img, bark, m)
     over(img, mix(bark, pal['warm'], .5), np.clip(m - np.roll(m, int(3 * S) + 1, 0), 0, 1) * .55)     # lit top edge
     def flower(fx, fy, fs):
+        # Draw only the affected patch; full-frame masks for every petal are quadratic waste.
+        pad = math.ceil(fs * 1.7 + 2)
+        x0, x1 = max(0, math.floor(fx)-pad), min(W, math.ceil(fx)+pad)
+        y0, y1 = max(0, math.floor(fy)-pad), min(H, math.ceil(fy)+pad)
+        if x1 <= x0 or y1 <= y0: return
+        patch = img[y0:y1, x0:x1]; h, w = patch.shape[:2]; fx -= x0; fy -= y0
         c = mix(pal['blossom'], np.ones(3, np.float32), r.uniform(0, .5)); a0 = r.uniform(0, 72)
         for q in range(5):
-            a = math.radians(a0 + q * 72); over(img, c, ellipse_mask(H, W, fx + math.cos(a) * fs * .55, fy + math.sin(a) * fs * .55, fs * .5, fs * .36, math.degrees(a)) * .97)
-        over(img, pal['blossomCore'], ellipse_mask(H, W, fx, fy, fs * .22, fs * .22)); over(img, hexc('#fff3b0'), ellipse_mask(H, W, fx, fy, fs * .09, fs * .09))
+            a = math.radians(a0 + q * 72)
+            over(patch, c, ellipse_mask(h, w, fx + math.cos(a)*fs*.55, fy + math.sin(a)*fs*.55, fs*.5, fs*.36, math.degrees(a))*.97)
+        over(patch, pal['blossomCore'], ellipse_mask(h,w,fx,fy,fs*.22,fs*.22))
+        over(patch, hexc('#fff3b0'), ellipse_mask(h,w,fx,fy,fs*.09,fs*.09))
     for (bx, by) in tips + [(x1, y1) for (_, _, x1, y1, th) in segs[::4] if th < 10 * S]:
         for k in range(r.integers(2, 5)):
             flower(bx + r.normal(0, 13 * S), by + r.normal(0, 10 * S), r.uniform(9, 15) * S)
@@ -531,23 +539,32 @@ def palette(env, ka):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('html'); ap.add_argument('theme'); ap.add_argument('--preview'); ap.add_argument('--out')
+    ap.add_argument('--keep-logo', action='store_true', help='Keep an existing approved logo instead of regenerating it')
+    ap.add_argument('--render-json', help='Previously exported render data; skips browser automation')
     ap.add_argument('--hero-size', type=int, default=1500); args = ap.parse_args()
     sys.path.insert(0, str(pathlib.Path(__file__).parent))
-    from playwright.sync_api import sync_playwright
-    from check_game import route_three
     out = pathlib.Path(args.out) if args.out else pathlib.Path(args.theme).with_suffix('.art'); out.mkdir(parents=True, exist_ok=True)
     N = args.hero_size
-    with sync_playwright() as p:
-        b = p.chromium.launch(args=['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
-        pg = b.new_page(viewport={'width': N, 'height': N}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-        route_three(pg); pg.goto(pathlib.Path(args.html).resolve().as_uri()); pg.wait_for_function('window.__game', timeout=180000)
-        pg.evaluate('__game.stopLoop()')
-        info = pg.evaluate("()=>({title:__game.T.meta.title, sub:(__game.T.meta.titleEn||''), env:__game.E||{}, ka:__game.T.keyArt||{}})")
-        r = pg.evaluate('o=>__game.keyArt(o)', {'w': N, 'h': N})
-        vr = None
-        if info['ka'].get('villain'):
-            vr = pg.evaluate('o=>__game.keyArt(o)', {'w': N, 'h': N, 'subject': 'villain'})
-        b.close()
+    errs = []
+    if args.render_json:
+        data = json.loads(pathlib.Path(args.render_json).read_text())
+        info, r, vr = data['info'], data['r'], data.get('vr')
+    else:
+        from playwright.sync_api import sync_playwright
+        from check_game import route_three
+        out = pathlib.Path(args.out) if args.out else pathlib.Path(args.theme).with_suffix('.art'); out.mkdir(parents=True, exist_ok=True)
+        N = args.hero_size
+        with sync_playwright() as p:
+            b = p.chromium.launch(args=['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
+            pg = b.new_page(viewport={'width': N, 'height': N}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+            route_three(pg); pg.goto(pathlib.Path(args.html).resolve().as_uri()); pg.wait_for_function('window.__game', timeout=180000)
+            pg.evaluate('__game.stopLoop()')
+            info = pg.evaluate("()=>({title:__game.T.meta.title, sub:(__game.T.meta.titleEn||''), env:__game.E||{}, ka:__game.T.keyArt||{}})")
+            r = pg.evaluate('o=>__game.keyArt(o)', {'w': N, 'h': N})
+            vr = None
+            if info['ka'].get('villain'):
+                vr = pg.evaluate('o=>__game.keyArt(o)', {'w': N, 'h': N, 'subject': 'villain'})
+            b.close()
     if errs: print('page errors:', errs[:3])
     ka = info['ka'] or {}; pal = palette(info['env'] or {}, ka.get('palette', {}))
     dec = lambda u: np.asarray(Image.open(io.BytesIO(base64.b64decode(u.split(',')[1]))).convert('RGB')).astype(np.float32) / 255
@@ -557,8 +574,11 @@ def main():
     hm['size'] = [int(hero.shape[1]), int(hero.shape[0])]
     to_pil(hero).save(out / 'hero.webp', quality=86, method=6)
     sub = ka.get('subtitle', info['sub'])
-    lg = logo(ka.get('title', info['title']), sub, pal, seal=ka.get('seal', '劍'), colors=ka.get('titleColors'), split=ka.get('titleSplit'))
-    to_pil(lg).save(out / 'logo.webp', quality=84, method=6)
+    if args.keep_logo and (out / 'logo.webp').exists():
+        lg = np.asarray(Image.open(out / 'logo.webp').convert('RGBA')).astype(np.float32) / 255
+    else:
+        lg = logo(ka.get('title', info['title']), sub, pal, seal=ka.get('seal', '劍'), colors=ka.get('titleColors'), split=ka.get('titleSplit'))
+        to_pil(lg).save(out / 'logo.webp', quality=84, method=6)
     sunL, sunP = tuple(ka.get('sunLand', (.52, .36))), tuple(ka.get('sunPort', (.5, .2)))
     vil = None; V = ka.get('villain') or {}
     if vr and vr.get('black'):

@@ -2,7 +2,7 @@
 // 品質參考：主要軀體一律用 sculpt（平滑融合、不會看到拼接）；劍、飾品這類硬物才用一般零件。
 
 // ---------- 色票 ----------
-const C = { robe: '#eef1f7', blue: '#3a66c8', navy: '#24366c', gold: '#dcaa48', skin: '#ffdcc8', hair: '#1b1c2b', red: '#cf3446', jade: '#6fd8bf', leather: '#4a3224', silk: '#a9d4ff' };
+const C = { robe: '#183b50', blue: '#64b6ba', navy: '#102a3c', gold: '#dcaa48', skin: '#eac3a2', hair: '#1b1c2b', red: '#cf3446', jade: '#6fd8bf', leather: '#4a3224', silk: '#a9d4ff' };
 
 // ---------- 共用零件 ----------
 // 劍刃（XY 平面，劍尖朝 +y；放進 group 後再轉方向）
@@ -23,7 +23,7 @@ const HERO_ARM = { s: 'sculpt', res: 48, k: .05, c: C.robe, m: 'cloth', parts: [
   { s: 'limb', from: [-.02, -.24, 0], to: [-.03, -.47, -.02], d: [.1, .15], k: .06 },
   { s: 'ball', d: [.11, .05, .11], p: [-.03, -.49, -.02], sub: true, k: .02 },
   { s: 'ring', d: [.142, .018], p: [-.03, -.445, -.02], c: C.blue, m: 'silk', k: .008, sharp: .08 },
-  { s: 'ball', d: [.058, .07, .055], p: [-.03, -.49, -.035], c: C.skin, m: 'skin', k: .015 }
+  { s: 'ball', d: [.058, .07, .055], p: [-.03, -.49, -.035], c: C.skin, m: 'skin', rough: .72, k: .015 }
 ] };
 const sword3 = (p, r) => ({ s: 'group', p, r, c: [
   BLADE('#e6eef8', 'silver', { p: [0, 0, 0] }),
@@ -57,7 +57,7 @@ const HERO = [
     ...[[0, .62, .07], [.17, .5, .05], [-.16, .45, .045]].map(([x, y, r]) => ({ s: 'ring', d: [r, .011], p: [x, y, .345 + (.62 - y) * .09], r: [90, 0, 0], c: C.gold, m: 'gold', paint: true })),
     { s: 'box', d: [.5, .11, .34], p: [0, .86, 0], rd: .05, c: C.navy, m: 'silk', k: .015, sharp: .1 },
     { s: 'ball', d: [.06, .055, .05], p: [0, .86, -.18], c: C.red, m: 'silk', k: .02, sharp: .1 },
-    { s: 'limb', from: [0, 1.26, 0], to: [0, 1.38, 0], d: [.08, .074], c: C.skin, m: 'skin', k: .04 },
+    { s: 'limb', from: [0, 1.26, 0], to: [0, 1.38, 0], d: [.08, .074], c: C.skin, m: 'skin', rough: .72, k: .04 },
     // 「畫」上去的細節：前襟、交領、金色雲紋（不會有接縫）
     { s: 'box', d: [.17, .62, .3], p: [0, .6, -.36], c: C.blue, m: 'silk', paint: true },
     { s: 'limb', from: [-.12, 1.3, -.17], to: [.05, .97, -.2], d: [.034], c: C.blue, m: 'silk', paint: true, mx: 1 },
@@ -67,7 +67,7 @@ const HERO = [
   { s: 'group', p: [-.29, 1.22, 0], a: { swing: [22, 0, 0], f: 2, ph: 3.14 }, c: [HERO_ARM] },
   { s: 'group', p: [.29, 1.22, 0], r: [-55, 0, -18], c: [HERO_ARM] },
   // 頭（皮膚、五官用 paint）
-  { s: 'sculpt', res: 64, k: .05, c: C.skin, m: 'skin', parts: [
+  { s: 'sculpt', res: 64, k: .05, c: C.skin, m: 'skin', rough: .72, parts: [
     { s: 'ball', d: [.38, .365, .36], p: [0, 1.63, 0] },
     { s: 'ball', d: [.29, .22, .27], p: [0, 1.52, -.05], k: .1 },
     { s: 'ball', d: [.032, .03, .03], p: [0, 1.555, -.35], k: .03 },
@@ -76,9 +76,9 @@ const HERO = [
     { s: 'limb', from: [-.03, 1.465, -.33], to: [.03, 1.465, -.33], d: [.009], c: '#b4475a', paint: true },
     { s: 'limb', from: [.07, 1.74, -.335], to: [.19, 1.725, -.305], d: [.015, .009], c: C.hair, paint: true, mx: 1 }
   ] },
-  { s: 'eye', d: [.072], p: [.135, 1.6, -.322], c: '#3b6fd8', mx: 1 },
+  { s: 'eye', d: [.048], sq: .65, p: [.135, 1.6, -.322], c: '#426d74', mx: 1 },
   // 頭髮（獨立 sculpt，與皮膚分界清楚）
-  { s: 'sculpt', res: 64, k: .045, c: C.hair, m: 'hair', parts: [
+  { s: 'sculpt', res: 64, k: .045, c: C.hair, m: 'hair', rough: .78, metal: 0, parts: [
     { s: 'ball', d: [.405, .34, .395], p: [0, 1.755, .03] },
     { s: 'ball', d: [.37, .36, .3], p: [0, 1.62, .14] },
     { s: 'limb', from: [0, 1.5, .2], to: [0, 1.36, .22], d: [.17, .12] },
@@ -91,7 +91,7 @@ const HERO = [
     { s: 'ring', d: [.375, .03], p: [0, 1.83, .05], r: [-14, 0, 0], c: '#45496a', paint: true, alpha: .75 },
     { s: 'ring', d: [.33, .025], p: [0, 1.66, .16], r: [-30, 0, 0], c: '#2e3048', paint: true, alpha: .6 }
   ] },
-  { s: 'group', p: [0, 2.0, .17], a: { swing: [7, 0, 9], f: 1.4 }, c: [ { s: 'sculpt', res: 40, k: .06, c: C.hair, m: 'hair', parts: [
+  { s: 'group', p: [0, 2.0, .17], a: { swing: [7, 0, 9], f: 1.4 }, c: [ { s: 'sculpt', res: 40, k: .06, c: C.hair, m: 'hair', rough: .78, metal: 0, parts: [
     { s: 'limb', from: [0, 0, 0], to: [0, .06, .2], d: [.08, .1] },
     { s: 'limb', from: [0, .06, .2], to: [0, -.22, .38], d: [.1, .09] },
     { s: 'limb', from: [0, -.22, .38], to: [0, -.62, .42], d: [.085, .015] } ] } ] },
@@ -107,6 +107,17 @@ const HERO = [
   sword3([0, 1.12, .3], [0, 0, 26]),
   HALO
 ];
+
+// Art direction v1.1: readable jade / ink / antique-gold silhouette.
+HERO.push(
+  ...[-1,1].map(side => ({s:'group',p:[side*.29,1.22,.01],r:[0,0,side*-13],c:[
+    {s:'extrude',pts:[[-.14,.04],[-.08,.15],[.12,.1],[.18,-.05],[.04,-.13],[-.12,-.07]],depth:.2,bevel:.035,c:C.navy,m:'metal',rough:.48},
+    {s:'tube',pts:[[-.13,.04,.13],[-.07,.13,.13],[.11,.08,.13],[.16,-.04,.13]],d:[.014],c:C.gold,m:'gold'}]})),
+  {s:'group',p:[0,1.24,.2],a:{swing:[5,0,4],f:1.5},c:[
+    {s:'extrude',pts:[[-.18,0],[.18,0],[.29,-.46],[.18,-.9],[0,-.78],[-.22,-.92],[-.3,-.45]],depth:.025,bevel:.015,r:[-12,0,0],c:'#174b57',m:'cloth'},
+    {s:'tube',pts:[[-.18,0,.035],[-.29,-.45,.13],[-.22,-.9,.22]],d:[.014],c:C.gold,m:'gold',mx:1},
+    {s:'extrude',pts:[[0,0],[.08,-.11],[0,-.25],[-.08,-.11]],p:[0,-.2,.09],depth:.012,c:C.gold,m:'gold'}]}
+);
 
 // ---------- 隊員：本命飛劍 ----------
 const FLYSWORD = [ { s: 'group', p: [0, 1.15, .45], a: { bob: .1, f: 1.3 }, c: [
@@ -263,7 +274,7 @@ const QUEEN_SLEEVE = { s: 'sculpt', res: 48, k: .06, c: '#c42a3c', m: 'silk', pa
   { s: 'limb', from: [0, 0, 0], to: [-.02, -.25, 0], d: [.09, .11] },
   { s: 'ball', d: [.2, .34, .12], p: [-.04, -.42, .04], k: .08 },
   { s: 'ball', d: [.24, .1, .16], p: [-.04, -.74, .04], c: '#f6efe6', paint: true },
-  { s: 'ball', d: [.05, .06, .05], p: [-.02, -.33, -.12], c: C.skin, m: 'skin', k: .02 },
+  { s: 'ball', d: [.05, .06, .05], p: [-.02, -.33, -.12], c: C.skin, m: 'skin', rough: .72, k: .02 },
   ...[[-.1, -.4], [.0, -.55], [-.08, -.62]].map(([x, y]) => ({ s: 'ball', d: [.03], p: [x, y, -.08], c: '#ffd2dc', paint: true })) ] };
 const QUEEN = [
   { s: 'sculpt', res: 88, k: .07, c: '#c42a3c', m: 'silk', parts: [
@@ -276,7 +287,7 @@ const QUEEN = [
     { s: 'ball', d: [.16, .11, .08], p: [.13, .95, .2], c: '#e5b04a', m: 'gold', rough: .4, k: .04, mx: 1 },
     { s: 'ball', d: [.07], p: [0, .95, .2], c: '#e5b04a', m: 'gold', rough: .4, k: .03 },
     { s: 'limb', from: [-.12, 1.32, -.16], to: [.05, 1.02, -.18], d: [.034], c: '#f6efe6', paint: true, mx: 1 },
-    { s: 'limb', from: [0, 1.3, 0], to: [0, 1.42, 0], d: [.07, .066], c: C.skin, m: 'skin', k: .04 },
+    { s: 'limb', from: [0, 1.3, 0], to: [0, 1.42, 0], d: [.07, .066], c: C.skin, m: 'skin', rough: .72, k: .04 },
     ...[[.2, .55], [-.25, .4], [.32, .25], [-.1, .2], [.05, .7], [-.35, .7]].map(([x, y]) => ({ s: 'ball', d: [.05], p: [x, y, -(.22 + (1 - y) * .34)], c: '#ffd2dc', paint: true })),
     ...[[.2, .55], [-.25, .4], [.32, .25], [-.1, .2], [.05, .7], [-.35, .7]].map(([x, y]) => ({ s: 'ball', d: [.018], p: [x, y, -(.22 + (1 - y) * .34)], c: '#e5b04a', paint: true }))
   ] },
@@ -284,7 +295,7 @@ const QUEEN = [
   { s: 'group', p: [.27, 1.27, 0], r: [-35, 0, -10], c: [QUEEN_SLEEVE, { s: 'group', p: [-.02, -.36, -.16], r: [80, 0, 0], c: [
     { s: 'extrude', pts: Array.from({ length: 13 }, (_, i) => { const a = Math.PI * (i / 12); return [Math.cos(a) * .38, Math.sin(a) * .38]; }).concat([[0, 0]]), depth: .008, bevel: .002, c: '#f3e6d0', m: 'paper' },
     ...Array.from({ length: 7 }, (_, i) => ({ s: 'box', d: [.012, .38, .014], p: [Math.cos(Math.PI * i / 6) * .19, Math.sin(Math.PI * i / 6) * .19, 0], r: [0, 0, i * 30 - 90], c: '#b0302f', m: 'wood' })) ] }] },
-  { s: 'sculpt', res: 64, k: .05, c: C.skin, m: 'skin', parts: [
+  { s: 'sculpt', res: 64, k: .05, c: C.skin, m: 'skin', rough: .72, parts: [
     { s: 'ball', d: [.36, .35, .34], p: [0, 1.7, 0] },
     { s: 'ball', d: [.26, .2, .25], p: [0, 1.58, -.06], k: .1 },
     { s: 'ball', d: [.028, .026, .026], p: [0, 1.62, -.335], k: .03 },
@@ -294,7 +305,7 @@ const QUEEN = [
     { s: 'ball', d: [.018, .032, .02], p: [0, 1.83, -.31], c: '#ff3d7a', paint: true, e: .8 }
   ] },
   { s: 'eye', d: [.07], p: [.13, 1.66, -.305], c: '#cf3aa0', sq: .88, mx: 1 },
-  { s: 'sculpt', res: 72, k: .06, c: '#f1eefc', m: 'hair', parts: [
+  { s: 'sculpt', res: 72, k: .06, c: '#f1eefc', m: 'hair', rough: .78, metal: 0, parts: [
     { s: 'ball', d: [.39, .33, .38], p: [0, 1.8, .03] },
     { s: 'limb', from: [0, 1.7, .15], to: [0, .95, .28], d: [.3, .22], k: .1 },
     { s: 'limb', from: [.28, 1.8, -.1], to: [.32, 1.2, -.12], d: [.07, .035], mx: 1 },
@@ -584,7 +595,7 @@ const GOLDCROW = BIRD('#f4b23a', '#e07a20', '#ff4a2a', '#ffcf5a', '#3a2a1a');
 // ---------- 侍從：與主角同一套頭身比例與五官（上市規格：同一款遊戲的角色要像同一位畫師畫的） ----------
 // 頭（皮膚＋五官）與主角相同；頭髮改成雙髻與短瀏海，髮色、眼色、緞帶色可換
 const D_HEAD = (hair, eye, ribbon, hi = '#4a4f72') => [
-  { s: 'sculpt', res: 64, k: .05, c: C.skin, m: 'skin', parts: [
+  { s: 'sculpt', res: 64, k: .05, c: C.skin, m: 'skin', rough: .72, parts: [
     { s: 'ball', d: [.38, .365, .36], p: [0, 1.63, 0] },
     { s: 'ball', d: [.29, .22, .27], p: [0, 1.52, -.05], k: .1 },
     { s: 'ball', d: [.032, .03, .03], p: [0, 1.555, -.35], k: .03 },
@@ -595,7 +606,7 @@ const D_HEAD = (hair, eye, ribbon, hi = '#4a4f72') => [
     { s: 'limb', from: [.07, 1.745, -.335], to: [.19, 1.73, -.305], d: [.015, .009], c: hair, paint: true, mx: 1 }
   ] },
   { s: 'eye', d: [.078], p: [.135, 1.6, -.322], c: eye, mx: 1 },
-  { s: 'sculpt', res: 64, k: .045, c: hair, m: 'hair', parts: [
+  { s: 'sculpt', res: 64, k: .045, c: hair, m: 'hair', rough: .78, metal: 0, parts: [
     { s: 'ball', d: [.405, .34, .395], p: [0, 1.755, .03] },
     { s: 'ball', d: [.37, .34, .3], p: [0, 1.62, .13] },
     { s: 'limb', from: [0, 1.93, -.22], to: [0, 1.75, -.355], d: [.075, .03] },
@@ -623,7 +634,7 @@ const DISCIPLE = (robe, trim, hair, eye, ribbon, extra = [], sc = .62, hi) => [ 
     { s: 'ball', d: [.095, .066, .055], p: [.085, .88, .18], c: ribbon, m: 'silk', k: .03, sharp: .1, mx: 1 },
     { s: 'ball', d: [.04], p: [0, .88, .19], c: ribbon, m: 'silk', k: .02, sharp: .1 },
     { s: 'limb', from: [.04, .86, .2], to: [.085, .5, .33], d: [.03, .02], c: ribbon, m: 'silk', k: .02, sharp: .1, mx: 1 },
-    { s: 'limb', from: [0, 1.24, 0], to: [0, 1.36, 0], d: [.075, .07], c: C.skin, m: 'skin', k: .04 },
+    { s: 'limb', from: [0, 1.24, 0], to: [0, 1.36, 0], d: [.075, .07], c: C.skin, m: 'skin', rough: .72, k: .04 },
     { s: 'box', d: [.15, .56, .28], p: [0, .62, -.34], c: trim, m: 'silk', paint: true },
     { s: 'limb', from: [-.11, 1.28, -.16], to: [.05, .96, -.19], d: [.03], c: trim, m: 'silk', paint: true, mx: 1 },
     { s: 'limb', from: [-.085, 1.29, -.16], to: [.03, 1.05, -.19], d: [.016], c: '#ffffff', paint: true, mx: 1 },
@@ -664,7 +675,7 @@ const MJ = { robe: '#2b2330', dark: '#16121a', red: '#9a1c2c', blood: '#ff2a3a',
 
 // 反派的頭：怒眉、抿嘴、細長發光的眼；可加長髮、頭頂髻和其他配件
 const V_HEAD = ({ hair, eye, skin = C.skin, glow = true, long = false, bun = true, sq = .7, bang = false, extra = [] }) => [
-  { s: 'sculpt', res: 64, k: .05, c: skin, m: 'skin', parts: [
+  { s: 'sculpt', res: 64, k: .05, c: skin, m: 'skin', rough: .72, parts: [
     { s: 'ball', d: [.38, .365, .36], p: [0, 1.63, 0] },
     { s: 'ball', d: [.29, .22, .27], p: [0, 1.52, -.05], k: .1 },
     { s: 'ball', d: [.032, .03, .03], p: [0, 1.555, -.35], k: .03 },
@@ -673,7 +684,7 @@ const V_HEAD = ({ hair, eye, skin = C.skin, glow = true, long = false, bun = tru
     { s: 'limb', from: [.04, 1.7, -.34], to: [.21, 1.765, -.3], d: [.024, .012], c: hair === '#e8e2dc' ? '#9a948e' : hair, paint: true, mx: 1 },
     { s: 'limb', from: [-.045, 1.457, -.333], to: [.045, 1.452, -.333], d: [.009], c: '#6a2a32', paint: true } ] },
   { s: 'eye', d: [.07], p: [.135, 1.6, -.322], c: eye, sq, glow, mx: 1 },
-  { s: 'sculpt', res: 64, k: .045, c: hair, m: 'hair', parts: [
+  { s: 'sculpt', res: 64, k: .045, c: hair, m: 'hair', rough: .78, metal: 0, parts: [
     { s: 'ball', d: [.405, .34, .395], p: [0, 1.755, .03] },
     { s: 'ball', d: [.37, .34, .3], p: [0, 1.62, .13] },
     { s: 'limb', from: [.06, 1.93, -.22], to: [.13, 1.75, -.35], d: [.07, .028], mx: 1 },
@@ -691,7 +702,7 @@ const V_MASK = (c, m = 'cloth', fang) => ({ s: 'sculpt', res: 48, k: .04, c, m, 
   ...(fang ? [ { s: 'limb', from: [.05, 1.47, -.41], to: [.075, 1.39, -.4], d: [.016, .004], c: '#f0e6d6', m: 'bone', paint: true, mx: 1 },
     { s: 'limb', from: [-.12, 1.52, -.38], to: [.12, 1.52, -.38], d: [.012], c: MJ.gold, paint: true } ] : []) ] });
 // 長鬚
-const BEARD = (c) => ({ s: 'sculpt', res: 44, k: .05, c, m: 'hair', parts: [
+const BEARD = (c) => ({ s: 'sculpt', res: 44, k: .05, c, m: 'hair', rough: .78, metal: 0, parts: [
   { s: 'limb', from: [0, 1.43, -.3], to: [0, 1.06, -.34], d: [.1, .02] },
   { s: 'limb', from: [.05, 1.47, -.335], to: [.16, 1.38, -.3], d: [.024, .008], mx: 1 },
   { s: 'limb', from: [.15, 1.39, -.3], to: [.2, 1.18, -.26], d: [.012, .005], mx: 1 } ] });
@@ -706,7 +717,7 @@ const FIGHTER = ({ robe, trim, belt = trim, pants = trim, boot = C.leather, head
     { s: 'ball', d: [.15, .12, .15], p: [.22, 1.2, 0], mx: 1, k: .08 },
     ...(legs ? [ { s: 'cone', d: [.4, .24, .64], p: [0, .64, 0], k: .1 }, { s: 'ring', d: [.39, .034], p: [0, .335, 0], c: trim, m: 'silk', k: .02, sharp: .1 } ] : []),
     { s: 'box', d: [.46, .1, .32], p: [0, .86, 0], rd: .05, c: belt, m: 'leather', k: .015, sharp: .1 },
-    { s: 'limb', from: [0, 1.24, 0], to: [0, 1.36, 0], d: [.075, .07], c: skin, m: 'skin', k: .04 },
+    { s: 'limb', from: [0, 1.24, 0], to: [0, 1.36, 0], d: [.075, .07], c: skin, m: 'skin', rough: .72, k: .04 },
     { s: 'box', d: [.15, .56, .28], p: [0, .62, -.34], c: trim, m: 'silk', paint: true },
     { s: 'limb', from: [-.11, 1.28, -.16], to: [.05, .96, -.19], d: [.03], c: trim, m: 'silk', paint: true, mx: 1 },
     ...body ] },
@@ -898,7 +909,7 @@ const VOIDMITE = VOIDBUG(0), VOIDMOTHER = VOIDBUG(1);
 
 // ---- 域外：魔眼（漂浮的巨眼，觸手在身後擺動） ----
 const EYE_M = (big = 0) => [ { s: 'group', a: { bob: .12, f: .6 }, c: [
-  { s: 'sculpt', res: big ? 80 : 60, k: .06, c: '#4a1428', m: 'skin', parts: [
+  { s: 'sculpt', res: big ? 80 : 60, k: .06, c: '#4a1428', m: 'skin', rough: .72, parts: [
     { s: 'ball', d: [.46, .44, .44], p: [0, 0, .06] },
     { s: 'ball', d: [.34, .32, .2], p: [0, 0, -.32], sub: true, k: .04 },
     ...[[.3, .2], [-.28, .25], [.1, -.35], [-.2, -.3]].map(([x, y]) => ({ s: 'limb', from: [x * .6, y * .6, .36], to: [x, y, .2], d: [.018], c: '#c03a6a', paint: true, e: .4 })) ] },
@@ -908,7 +919,7 @@ const EYE_M = (big = 0) => [ { s: 'group', a: { bob: .12, f: .6 }, c: [
   { s: 'sphere', d: [.06, .13, .04], p: [0, 0, -.46], c: '#12000a' },
   { s: 'sphere', d: [.035], p: [.06, .07, -.49], c: '#ffffff', e: 1 },
   ...Array.from({ length: big ? 10 : 6 }, (_, i) => { const a = i / (big ? 10 : 6) * 360 + 30; return { s: 'group', p: [Math.cos(a * RAD) * .28, Math.sin(a * RAD) * .28, .3], r: [0, 0, a], a: { swing: [16, 10, 0], f: 1.1, ph: i }, c: [
-    { s: 'sculpt', res: 32, k: .05, c: '#3a1024', m: 'skin', parts: [
+    { s: 'sculpt', res: 32, k: .05, c: '#3a1024', m: 'skin', rough: .72, parts: [
       { s: 'limb', from: [0, 0, 0], to: [.25, 0, .35], d: [.07, .05] }, { s: 'limb', from: [.25, 0, .35], to: [.45, 0, .75], d: [.05, .03] },
       { s: 'limb', from: [.45, 0, .75], to: [.5, 0, 1.05], d: [.03, .008], c: '#c03a8a' } ] } ] }; }),
   ...Array.from({ length: 5 }, (_, i) => { const a = (i - 2) * 26; return { s: 'cone', d: [.045, .26], p: [Math.sin(a * RAD) * .36, .34 + Math.cos(a * RAD) * .04, .05], r: [0, 0, -a * 1.2], c: '#241020', m: 'chitin' }; }),
@@ -1090,7 +1101,7 @@ window.THEME = {
     subtitle: '無盡雲渡 · 單騎御劍', tagline: '拖曳或 A / D 移動 · Q 符咒 · E 丹藥 · R 防具 · Space 劍罰',
     lang: 'zh-Hant', avatar: '劍', currency: '靈玉', codexUnit: '件'
   },
-  style: { shading: 'pbr', bloom: .42, exposure: 1.05, env: .9, grade: { sat: 1.1, con: 1.06, vig: .16 } },
+  style: { camera: { landscape: [7.3,9.8,-13], portrait: [11.8,13,-19] }, shading: 'pbr', bloom: .24, exposure: .88, env: .65, grade: { sat: 1.1, con: 1.06, vig: .16 } },
   palette: { bg: '#0d1a2e', accent: '#f6c75a', accent2: '#7fe9ff', danger: '#ff5a6a', good: '#7dffb0', outline: '#1a1c2c' },
   strings: {
     start: '開始御劍', leaderboard: '劍榜', howto: '玩法', codex: '萬劍圖鑑', shop: '宗門強化', currency: '靈玉',
@@ -1168,15 +1179,15 @@ window.THEME = {
     breakItems: { 1: 'pill_zhuji', 2: 'pill_jiejin', 3: 'pill_ningying' }, xp: { kill: 1, elite: 6, boss: 40, stage: 30, per100m: 2 } },
 
   // 首頁主視覺（scripts/key_art.py）：踏劍前傾、劍指前方，飛劍流繞身而過，背後是天魔王的巨大剪影
-  keyArt: { companions: ['pet_fox', 'fol_swordboy'], compX: .8, compY: .05, compZ: .6, halo: 9, haloR: .9, haloY: 1.45, haloScale: .5, arc: [-20, 200], mountScale: 1.6, mountYaw: -.75, seal: '劍', heroModel: HERO_POSE, yaw: .1,   // 正對玩家，臉看著鏡頭
-    stream: { n: 11, r: 1.05, a0: -30, a1: 180, y0: .3, y1: 2.2, z0: -1.5, z1: 1.0, scale: .5 },   // 從右下後方繞到左上前方：右上留給反派
-    villain: { boss: 'demonking', yaw: -.25, haze: .3, side: 'right', face: [.14, .3], facePort: .07 },   // 獨立一層，頁面替它找位置
+  keyArt: { companions: [], compX: .8, compY: .05, compZ: .6, halo: 5, haloR: 1.05, haloY: 1.45, haloScale: .5, arc: [-20, 200], mountScale: 1.6, mountYaw: -.75, seal: '劍', heroModel: HERO_POSE, yaw: -.18, keyI: 1.7, rimI: 2.2, fillI: .7, glow: .5, exposure: .9,   // 正對玩家，臉看著鏡頭
+    stream: { n: 5, r: 1.05, a0: -30, a1: 180, y0: .3, y1: 2.2, z0: -1.5, z1: 1.0, scale: .5 },   // 從右下後方繞到左上前方：右上留給反派
+    villain: null,   // 獨立一層，頁面替它找位置
     titleColors: [['#eef8ff', '#5aa8f0', '#173a8c'], ['#fff2b8', '#ff9a2a', '#a8380e']], titleSplit: 2,
     // 黃昏的天色：深靛紫 → 玫瑰紅 → 金橘地平線；雲頂吃到暖光、雲底偏紫
-    palette: { skyTop: '#1c1638', skyMid: '#8e3a68', skyHorizon: '#ffb070', warm: '#ffb45a', far: '#5c4a7c', rock: '#3c3658', moss: '#3a6a5a', tree: '#24403a',
-      cloudShade: '#6c4c8c', cloudLit: '#ffe0c4', rim: '#ffd08a', spark: '#fff0c8', lamp: '#ffc06a', roof: '#2a2440', bark: '#2a1a22', streak: '#d8f2ff', villainTint: '#2a1036', villainAura: '#160a24', backlit: .45, petals: 55, branch: .72, silhouette: .4 },
-    streaks: 16, paint: .4, grade: { sat: 1.12, con: 1.08, vig: .28 } },
-  player: { name: '雲渡劍主', desc: '御萬劍之人。背負本命劍，身後劍輪護體。', model: HERO },
+    palette: { skyTop: '#071d32', skyMid: '#205466', skyHorizon: '#e0b87b', warm: '#ffb45a', far: '#5c4a7c', rock: '#3c3658', moss: '#3a6a5a', tree: '#24403a',
+      cloudShade: '#294655', cloudLit: '#e1d4b7', rim: '#ffd08a', spark: '#fff0c8', lamp: '#ffc06a', roof: '#2a2440', bark: '#2a1a22', streak: '#d8f2ff', villainTint: '#2a1036', villainAura: '#160a24', backlit: .45, petals: 16, branch: .35, silhouette: .4 },
+    streaks: 5, paint: .22, grade: { sat: 1.12, con: 1.08, vig: .28 } },
+  player: { scale: 1.22, name: '雲渡劍主', desc: '御萬劍之人。背負本命劍，身後劍輪護體。', model: HERO },
   unit: { name: '本命飛劍', desc: '隨劍主齊射的飛劍', counter: '柄', formation: 'ring', spacing: 1.05, scale: .8, tiers: ['凡鐵劍陣', '精鋼劍陣', '靈光劍陣', '天罡劍陣'], model: FLYSWORD },
   projectile: { flash: '#bff4ff', model: [ { s: 'octa', d: [.12, .035, .75], c: '#e6fbff', e: 1 }, { s: 'octa', d: [.06, .02, .4], p: [0, 0, .5], c: '#7fe9ff', e: 1 } ] },
 
@@ -1315,10 +1326,10 @@ window.THEME = {
   drops: { elite: .3, boss: 1, treasure: 1 },
   gateStyle: { post: '#efe6d2' },
   environment: {
-    skyTop: '#3a78e0', skyHorizon: '#d4e9ff', skyBottom: '#f4f9ff', sun: '#fff3d6', sunDir: [.3, .16, -1], clouds: .55, cloudColor: '#ffffff',
-    lightDir: [.35, .85, -.5], hemiSky: '#eef4ff', hemiGround: '#7c809c', light: 1.55,
-    road: '#3b4255', roadTile: '#2a3041', roadEdge: '#e0b24c', roadLine: '#f4f6fb', roadStyle: 'tiles', bridge: '#ebe7df', rail: '#f6f3ec', railPost: '#ece7dd', railGlow: null,
-    groundType: 'clouds', ground: '#ffffff', ground2: '#c6d4ee', groundY: -14, fogNear: 95, fogFar: 390,
+    skyTop: '#3a78e0', skyHorizon: '#9ac1d1', skyBottom: '#829ba9', sun: '#fff3d6', sunDir: [.3, .16, -1], clouds: .55, cloudColor: '#ffffff',
+    lightDir: [.35, .85, -.5], hemiSky: '#c6dfdf', hemiGround: '#344c60', light: 1.2,
+    road: '#3b4255', roadTile: '#2a3041', roadEdge: '#e0b24c', roadLine: '#f4f6fb', roadStyle: 'tiles', bridge: '#9daeb0', rail: '#b9c8c7', railPost: '#a6b7b7', railGlow: null,
+    groundType: 'clouds', ground: '#a9bfcc', ground2: '#667d91', groundY: -14, fogNear: 95, fogFar: 390,
     particles: 'petals', particleColor: '#ffc0d6', particleSize: .28, particleCount: 200,
     far: [
       { kind: 'spire', color: '#7d8fc4', base: '#e2ebf8', count: 26, h: [60, 160], x: [70, 320] },

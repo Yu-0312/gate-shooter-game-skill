@@ -5,8 +5,14 @@ description: 依一段文字描述，做出一款像《劍陣天門 SWORDFRONT�
 
 # 穿門射擊遊戲產生器（Gate Shooter Game）
 
+## v1.1 美術與驗收
+
+修改首頁或建模前，先讀 `references/visual-direction.md`，建立 ART_DIRECTION.md 與 acceptance.md。先驗收剪影、材質、焦點、實際尺寸，再量產。PBR 與 sculpt 不代表寫實或精緻；預設以風格一致的立體角色為目標。原有的玩法平衡檢查仍須保留。相機可透過 `style.camera.landscape` / `portrait` 設定 `[高度, 距離, 注視點Z]`；未指定維持舊值。
+
+
+
 把使用者的一段描述，變成一個**單一 HTML 檔、可以直接上線**的 3D 遊戲。
-引擎已經寫好並測試過（`assets/engine.html`，three.js r170，從 CDN 載入）。**每款新遊戲只需要寫一個主題檔 `theme.js`**，內容包括角色、武器、敵人、Boss 招式、關卡與故事、門、升級、收藏品、場景、配色、文字和音樂調性。需要額外玩法時，用 `hooks` 擴充。**不要改 engine.html**，除非使用者明確要改引擎行為。
+引擎已經寫好並測試過（`assets/engine.html`，three.js r170，從 CDN 載入）。**每款新遊戲只需要寫一個主題檔 `theme.js`**，內容包括角色、武器、敵人、Boss 招式、關卡與故事、門、升級、收藏品、場景、配色、文字和音樂調性。需要額外玩法時，用 `hooks` 擴充。共通的渲染、相機與版面問題可修引擎，但須向後相容、在變更紀錄列出，不能只在已產生的 HTML 打補丁。
 
 ## 品質標準（最重要）
 1. **不能看起來像幾何體拼接。** 角色、生物、收藏品一律用 `sculpt`（SDF 雕塑，平滑融合成一整塊，並烘焙陰影）；細節用 `paint` 畫在表面上，不要用小零件黏上去。詳見 `references/modeling.md`。
