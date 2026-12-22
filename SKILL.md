@@ -1,41 +1,34 @@
 ---
 name: gate-shooter-game
-description: 依使用者敘述製作或改善 Three.js 穿門射擊遊戲，包含戰鬥角色建模、敵群與 Boss、關卡場景、分層首頁、跨題材美術與驗收工具。用於像 Swordfront、Gatefront 的左右移動、自動射擊、穿門成長玩法，以及既有遊戲的建模或首頁精緻化。
+description: 依一句題材描述製作可玩的 Three.js 穿門射擊遊戲，適用於左右移動、自動射擊、穿過數字門壯大隊伍、挑戰 Boss 的手機跑道玩法。也可改善既有穿門遊戲的角色、敵群、場景、首頁、動作、效能與離線發行包。
 ---
 
-# 穿門射擊遊戲製作 · v1.3
+# 穿門射擊遊戲製作 · v1.4
 
-將使用者敘述整理成主題資料，製作可遊玩的 HTML 與一致的角色、首頁美術。先完成首頁和第一關，再擴內容。依目標裝置實際驗收；PBR、SDF 或生成圖都不是品質通過證據。
+## 一句話建立新遊戲
 
-## 選擇工作路線
+讀 [一句話流程](references/one-line.md)。由代理從原句推定主角、目標、對手、場景與節奏，直接動手完成。未指定時採繁中、手機直式優先、三關、本機存檔。把推定的設計記在工作區，無須使用者填表。使用參考遊戲的操作與節奏，角色、名稱、圖像和音效另行原創，或採用使用者提供的素材。
 
-- **遊戲內角色、敵人、Boss、場景或換題材**先讀 [combat-art.md](references/combat-art.md)。從玩家背面與敵方正面決定造型，在實戰視角驗收一般敵群、首領、蓄力出招和不同章節。共用方法，另做符合題材的造型與地標。
+1. **先產出可玩的第一版。** 從 Skill 根目錄執行以下範例，把描述替換成使用者原句，將 GAME_DIR 設成工作區內新目錄的絕對路徑。以參數傳遞原句，避免拼接為程式碼。
 
-- **建模、首頁、轉換題材**：先讀 [premium-art.md](references/premium-art.md)。用同一份角色設計產生立繪、模型、背景；再讀 [visual-direction.md](references/visual-direction.md) 的尺寸與構圖檢查。
-- **新增主題／玩法**：讀 [theme-schema.md](references/theme-schema.md) 與 [design-notes.md](references/design-notes.md)。`assets/themes/cloudsword.js` 是具體範例，不要將其仙俠名詞、角色或配色帶進無關題材。
-- **模型語法**：讀 [modeling.md](references/modeling.md)。軟體積可以 sculpt；硬質裝甲適合曲面加板件。`assets/character-kit.js` 提供三個可修改的原創造型起點、GateForms 曲面工具及 fitGateRoster 採樣設定；不是所有題材共用一個頭盔。
-- **特效／平衡**：讀 [vfx.md](references/vfx.md)、[balance.md](references/balance.md)。保留原有玩法的不變量，改鏡頭後仍需實玩檢查。
-- **完整既有流程與檢查工具說明**：讀 [engine-workflow-v1.md](references/engine-workflow-v1.md)。其中強制程序首頁、全角色只能雕塑等舊美術限制，由本版 premium-art.md 取代。
+   ```sh
+   python3 scripts/one_line.py '做一款深海穿門遊戲，駕駛潛艇挑戰章魚王' "${GAME_DIR:?請指定遊戲輸出目錄}" --offline
+   ```
 
-## 實作與驗收
+2. **核對每個具體要求。** 腳本能混搭深海、星際、甜點的主角、敵群和環境。遇到其他題材，依原句自行撰寫設計與幾何資料，用 `--direction idea.json --models models.json` 重建。參照 [紙鶴範例](assets/starter/origami.models.json) 設計原創角色、動作、對手和地標，超出資料格式的道具、攻擊與音色改在 `theme.js` 實作。若腳本回退到星際預覽，繼續完成原題材。手改後用 `build_game.py` 重建，保留原始檔與存檔 ID。
+3. **統一首頁與實戰。** 以 `brief.json` 約定背面三個辨識特徵、敵群分工、各首領輪廓和區域地標。用 `art/prompts.json` 製作專屬素材，另建真正能轉向、蓄力、出招的立體模型。先看首頁與第一關的實際手機尺寸，再調整其他章節。若缺少插畫工具，交付即時 3D 首頁並說明限制。
 
-1. 寫出美術契約、第一關操作結果與驗收方式。確認使用者要的仍是穿門射擊玩法。
-2. 寫主題／模型。共通的相機、渲染、版面修引擎，保持未指定新選項時的舊行為；別只修改產出的 HTML。
-3. 建置：`python3 scripts/build_game.py assets/themes/cloudsword.js out/game.html`。`--no-art` 供模型開發，正式首頁使用經檢查的 `.art/` 素材。
-4. 對模型正背面、實際戰鬥尺寸、首頁橫直式、選武器、穿門、失敗、重開與存檔留證據。`scripts/check_game.py` 是完整自動檢查；`scripts/model_showroom.py` 可用一般瀏覽器操作造型展示。兩者驗證範圍不同。
-5. 修改平衡後跑 `balance_sim.py`；修改特效後看 `vfx_gallery.py`。工具未執行時如實標示。實作和驗收分成兩次檢查，不把作者的完成摘要當證據。
+## 改善既有遊戲
 
-## 可重用的美術工具
+先定位建置來源與使用者已核准的內容，留存同視角基準。直接改主題、模型或共用引擎，保留未要求改動的玩法、存檔與首頁。只在需要重新設計時使用新作產生器。
 
-- `scripts/combat_review.py built.html review.html` 建立獨立戰鬥驗收頁。搭配 `scripts/combat_gallery.py series.json out/gallery` 查看新舊渲染。以 `tests/combat.mjs` 檢查實際合併網格、動畫邊界與三角形數。
+- **材質、動作、手機效能**依 [行動裝置與動作驗收](references/release-motion.md) 檢查紋理縮小後是否閃爍、蓄力是否可讀、降低動態效果是否生效。動作控制在視覺層，另外檢查碰撞、發射點與血條。
+- **戰鬥造型與場景**讀 [戰鬥美術](references/combat-art.md) 和 [模型語法](references/modeling.md)。玩家優先背面，敵人與首領優先正面。可用 `assets/character-kit.js` 的 GateForms、fitGateRoster 建立曲面和分配採樣。
+- **首頁與構圖**讀 [主視覺製作](references/premium-art.md)、[視覺檢查](references/visual-direction.md) 和 [介面](references/ui.md)。`scripts/art_prompts.py` 產生提示，`scripts/pack_art.py` 將素材打包至主題同名的 `.art/`。程序合成與預覽可用 `key_art.py`、`render_page.py`。
+- **玩法與調校**依 [主題欄位](references/theme-schema.md)、[設計筆記](references/design-notes.md)、[特效](references/vfx.md) 和 [平衡](references/balance.md) 修改。`assets/themes/cloudsword.js` 是完整範例。查舊工具時參閱 [引擎流程](references/engine-workflow-v1.md)，建模與首頁做法以本版美術文件為準。
 
-- `scripts/art_prompts.py brief.json out/art`：同一份主題契約輸出角色、橫式、直式背景和建模提示；不呼叫 API。
-- `scripts/pack_art.py manifest.json theme.art`：檢查 alpha 與焦點座標，轉碼素材，保留核准字標。
-- `scripts/key_art.py`：程序渲染備選路線，支援 `--render-json` 與 `--keep-logo`。
-- `scripts/render_page.py`：產生從遊戲 UI 匯出渲染的開發頁，不作正式發佈檔。
+## 驗收與交付
 
-圖像工具可用時用專用原創主視覺；若不可用，交付程序預覽並說明限制。圖像生成與 3D 建模是不同產物。換題材須換造型結構、道具、場景、語言與音效；色票變更只能算變體。
-
-## 交付
-
-附可試玩 HTML、可重建的主題和美術來源、測試結果及未驗證範圍。現有單檔仍需網路載入 CDN 的 Three.js；未實際打包斷網測試前不能宣稱離線。公開部署沿用使用者授權，外部發佈狀態須實際確認。
+- 在開發版 `index.html` 測試選武器、移動、穿門、敵人反擊、首領、升級、失敗重來與存檔。用 `check_game.py` 查流程與版面，`model_showroom.py` 查正背面，`combat_review.py` 與 `combat_gallery.py` 比對實戰。更動平衡後跑 `balance_sim.py`，改特效後用 `vfx_gallery.py`。
+- 修改共用功能後，依影響範圍執行 `tests/geometry.mjs`、`tests/combat.mjs`、`tests/motion.mjs`、`tests/one_line.mjs` 或 `tests/offline.py`。新題材另測自己的輸出。區分網格檢查、瀏覽器縮放、模擬器與手機實測，列出未跑項目。
+- 依 [離線發行包](references/offline.md) 由開發版重新產生 `release.html`。保留測試頁供驗收，交付玩家版、可重建來源、美術素材和測試證據。斷網冷啟動與實機效能分開驗證。合併正式分支、公開部署、送審與發佈依使用者已授權範圍操作，按實際結果回報。

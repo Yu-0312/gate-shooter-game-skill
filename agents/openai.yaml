@@ -1,0 +1,4 @@
+interface:
+  display_name: "穿門射擊遊戲製作"
+  short_description: "用一句話建立可試玩的 3D 穿門射擊遊戲，製作角色、首領與關卡"
+  default_prompt: "用 $gate-shooter-game 做一款手機穿門射擊遊戲，駕駛黃銅潛艇穿越珊瑚峽谷，擊退章魚王救回小鯨。"

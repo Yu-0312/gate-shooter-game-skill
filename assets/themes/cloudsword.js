@@ -63,14 +63,14 @@ function cloudBeast(wolf){
  return [
    oval([0,.684,.089],[.337,.304,.558],coat,'fur'),
    oval([0,.7,-.237],[.291,.294,.259],milk,'fur'),
-   {s:'group',a:{bob:.026,f:2.6},c:head},
+   {s:'group',p:[0,.86,-.27],a:{bob:.032,f:4.6,swing:[3,0,1.4],cast:[15,0,-5]},c:[{s:"group",p:[0,-.86,.27],c:head}]},
    seam([[.301,.828,-.371],[.174,.719,-.53],[0,.659,-.567]],dark,.04,pair),
    stone([0,.631,-.582],.081,'#edb145'),stone([0,.626,-.62],.048,glow,{e:1}),
-   ...[-1,1].map(s=>({s:'group',mx:1,p:[.175,.603,s*.311],a:{swing:[s*29,0,0],f:2.6,ph:s>0?.6:0},c:[
+   ...[-1,1].map(s=>({s:'group',mx:1,p:[.175,.603,s*.311],a:{swing:[-13,0,0],step:[.054,.092,14],f:2.3,ph:s>0?Math.PI+.18:0},c:[
     shell([[0,0,0,.121,.126],[0,-.211,-s*.068,.102,.09],[0,-.385,s*.035,.066,.067,dark],[0,-.531,0,.073,.089,dark]],coat,'fur'),
     oval([0,-.526,-.052],[.098,.085,.143],dark,'fur')
    ]})),
-   {s:'group',p:[0,.711,.46],a:{swing:[9,18,8],f:1.35},c:[
+   {s:'group',p:[0,.711,.46],a:{swing:[9,18,8],f:1.35,cast:[-19,5,-6]},c:[
     shell([[0,0,0,.09,.086],[.108,.157,.247,.144,.148],[.269,.382,.475,.221,.23,light],
      [.317,.639,.546,.186,.16],[.245,.791,.588,.154,.144,milk],[.051,.923,.58,.069,.077,milk],[-.031,1.055,.52,.007,.007,milk]],coat,'fur',{flute:.046})]}
  ];
@@ -83,7 +83,7 @@ function empress(awakened){
   tip=awakened?'#65dbff':'#ed4777',ivory='#fff2df',hair=awakened?'#bdccfa':'#f6dedc',pair={mx:1};
  const tails=Array.from({length:9},(_,i)=>{
    const n=i-4,s=n<0?-1:1,L=(1.80+.116*(i%2))*(awakened?1.14:1);
-   return {s:'group',p:[n*.061,.827,.389+Math.abs(n)*.049],r:[10,0,-n*21],a:{swing:[4,5,3],f:.53,ph:i*.63},c:[
+   return {s:'group',p:[n*.061,.827,.389+Math.abs(n)*.049],r:[10,0,-n*21],a:{swing:[5,6,4],f:.53,ph:i*.63,cast:[-19+Math.abs(n)*2,n*3,n*3.2]},c:[
     shell([[0,0,0,.094,.1,garnet],[s*.035,.312,.139,.156,.181],[s*.135,L*.45,.213,.249,.205],
      [s*.079,L*.69,.217,.254,.213,ivory],[0,L*.798,.168,.193,.169,ivory],[-s*.051,L*.85,.142,.161,.141,tip],
      [-s*.062,L*.934,.093,.073,.076,tip],[s*.004,L,.02,.01,.01,ivory]],hair,'fur',{flute:.061,seg:18}),
@@ -99,7 +99,7 @@ function empress(awakened){
    shell([[0,.839,0,.269,.221,gold],[0,.883,0,.282,.237],[0,.967,0,.273,.223],[0,1.002,0,.252,.217,gold]],dark,'silk'),
    seam([[.21,1.323,-.078],[.147,1.233,-.199],[0,1.028,-.232]],ivory,.04,pair),
    stone([0,.94,-.226],.117,gold),stone([0,.94,-.288],.074,tip,{e:1}),
-   {s:'group',p:[.233,1.271,0],mx:1,a:{swing:[6,0,7],f:.73,sync:true},c:[
+   {s:'group',p:[.233,1.271,0],mx:1,a:{swing:[6,0,7],f:.73,sync:true,cast:[-14,12,33]},c:[
      shell([[0,0,0,.113,.116],[.145,-.038,-.047,.148,.147],[.3,-.049,-.12,.173,.143],[.438,.014,-.181,.122,.11,gold]],silk,'silk',{axis:[0,1,0]}),
      oval([.492,.071,-.189],[.076,.121,.066],ivory,'skin'),
      shell([[.25,-.082,-.077,.147,.124],[.296,-.23,-.107,.195,.114],[.405,-.638,-.199,.165,.096,ivory],[.52,-.79,-.301,.031,.025,gold]],garnet,'silk'),
@@ -1110,10 +1110,10 @@ window.THEME = {
     subtitle: '無盡雲渡 · 單騎御劍', tagline: '拖曳或 A / D 移動 · Q 符咒 · E 丹藥 · R 防具 · Space 劍罰',
     lang: 'zh-Hant', avatar: '劍', currency: '靈玉', codexUnit: '件'
   },
-  style: { studio: 1.02, heroFit: 2.58, edgeShield: true, camera: { landscape: [6.8,9.25,-12], portrait: [10.0,11.1,-16] }, shading: 'pbr', bloom: .24, exposure: .88, env: .65, grade: { sat: 1.1, con: 1.06, vig: .16 } },
+  style: { detail: 1.14, studio: 1.02, heroFit: 2.58, edgeShield: true, camera: { landscape: [6.8,9.25,-12], portrait: [10.0,11.1,-16] }, shading: 'pbr', bloom: .24, exposure: .88, env: .65, grade: { sat: 1.1, con: 1.06, vig: .16 } },
   palette: { bg: '#0d1a2e', accent: '#f6c75a', accent2: '#7fe9ff', danger: '#ff5a6a', good: '#7dffb0', outline: '#1a1c2c' },
   strings: {
-    start: '開始御劍', leaderboard: '劍榜', howto: '玩法', codex: '萬劍圖鑑', shop: '宗門強化', currency: '靈玉',
+    start: '開始御劍', leaderboard: '劍榜', howto: '玩法', shop: '宗門強化', currency: '靈玉',
     unit: '飛劍', player: '劍主', enemy: '妖物', boss: '妖王', kills: '斬妖', combo: '連斬', bossIncoming: '妖王降臨',
     bossDown: '伏誅', shieldBreak: '破其護體！', pick: '擇一突破', fallen: '力竭', lineBroken: '天門失守', ult: '劍罰', perfect: '踏雲閃身！',
     codex: '萬寶圖鑑', rCommon: '凡品', rRare: '靈品', rEpic: '仙品', rLegend: '神品', tabChars: '人物', tabEnemies: '妖物', tabBosses: '妖王', loadout: '出戰配置',
@@ -1355,7 +1355,6 @@ window.THEME = {
     ]
   },
   audio: { root: 220, scale: [0, 2, 4, 7, 9], tempo: 100, wave: 'triangle', prog: [0, 3, 4, 0] },
-  leaderboardSeeds: [['太虛劍首', 520000], ['青蓮居士', 310000], ['紫霄御劍人', 186000], ['雲海聽劍', 92000], ['松風劍客', 40000], ['問劍初途', 9000]],
   leaderboard: { endpoint: '' },
   hooks: {}
 };
