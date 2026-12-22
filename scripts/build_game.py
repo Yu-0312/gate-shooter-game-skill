@@ -34,12 +34,15 @@ def main():
     if "</script" in theme.lower():
         sys.exit("theme must not contain a </script> tag")
 
-    html = engine.replace(MARK, theme.strip() + "\n", 1)
+    kit = (HERE.parent / "assets" / "character-kit.js").read_text(encoding="utf-8")
+    html = engine.replace(MARK, kit + "\n" + theme.strip() + "\n", 1)
     art = None if a.no_art else pathlib.Path(a.art) if a.art else pathlib.Path(a.theme).with_suffix(".art")
     if art and (art / "art.json").exists():
         url = lambda f: "data:image/webp;base64," + base64.b64encode((art / f).read_bytes()).decode()
         data = {"land": url("land.webp"), "port": url("port.webp"), "hero": url("hero.webp"), "logo": url("logo.webp") if (art / "logo.webp").exists() else "", "vil": url("vil.webp") if (art / "vil.webp").exists() else "",
                 "meta": json.loads((art / "art.json").read_text())}
+        if (art / "vista.webp").is_file():
+            data["vista"] = url("vista.webp")
         tag = "<script>window.__ART=" + json.dumps(data) + ";</script>\n"
         html = html.replace("<script type=\"importmap\">", tag + "<script type=\"importmap\">", 1)
         print(f"key art: {art} embedded")
